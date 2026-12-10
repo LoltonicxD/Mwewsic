@@ -1,3 +1,5 @@
+<p align="center"><img src="client/assets/logo/logo.png" width="128" alt="Logo Mwewsic"></p>
+
 # Mwewsic
 
 Transforme un Raspberry Pi en serveur de musique, et écoute ta bibliothèque depuis une appli Windows et Android.
@@ -16,15 +18,17 @@ Transforme un Raspberry Pi en serveur de musique, et écoute ta bibliothèque de
 
 Un petit serveur Python (FastAPI) qui indexe un dossier de musique (mp3, flac, ogg, opus, m4a, aac, wav), lit les tags (titre, artiste, album, durée) et diffuse les fichiers en streaming, avec la possibilité d'avancer dans un morceau.
 
-Installation sur le Pi :
+**Tutoriel complet pas à pas (carte SD, installation, copie de la musique, connexion de l'appli) : [docs/installation-raspberry-pi.md](docs/installation-raspberry-pi.md).**
+
+En résumé, sur le Pi :
 
 ```bash
 git clone https://github.com/LoltonicxD/Mwewsic.git
 cd Mwewsic/server
-sudo ./deploy/install.sh
+sudo ./deploy/install.sh            # ou : sudo ./deploy/install.sh /chemin/vers/ta/musique
 ```
 
-Par défaut le service lit `/home/pi/Musique` et écoute sur le port 8080. Pour changer l'utilisateur ou le dossier, modifie `/etc/systemd/system/mwewsic.service`, puis `sudo systemctl daemon-reload && sudo systemctl restart mwewsic`.
+Le script installe le service `mwewsic` sur le port 8080 (pour en changer : `sudo MWEWSIC_PORT=9000 ./deploy/install.sh`), pour ton utilisateur, avec la musique dans `~/Musique` par défaut.
 
 Pour le lancer à la main (pour tester) :
 
@@ -42,12 +46,17 @@ API :
 | GET | `/api/tracks?q=…` | Liste des morceaux, avec recherche optionnelle |
 | GET | `/api/tracks/{id}/stream` | Fichier audio (gère `Range`) |
 | POST | `/api/rescan` | Relit le dossier après ajout de musique |
+| GET | `/api/online/search?q=…` | Recherche de musique en ligne (YouTube, via yt-dlp) |
+| POST | `/api/downloads` | Télécharge l'audio d'un résultat (`{"video_id": "…"}`) en MP3 dans `Téléchargements/` |
+| GET | `/api/downloads` | Suivi des téléchargements (statut et progression) |
 
 La documentation interactive est sur `http://<ip-du-pi>:8080/docs`.
 
 ## L'appli (Windows et Android)
 
 Une seule base de code Flutter dans `client/`. Au premier lancement, l'appli demande l'adresse du serveur (par exemple `http://raspberrypi.local:8080` ou `http://192.168.1.20:8080`). Elle affiche ensuite la bibliothèque, permet de chercher un morceau, et de le lire avec pause, précédent, suivant et barre de progression.
+
+Le bouton **Ajouter** ouvre une recherche en ligne : choisis un morceau et le Pi le télécharge en MP3 (avec yt-dlp et ffmpeg) dans `~/Musique/Téléchargements`, puis l'ajoute à la bibliothèque. La progression s'affiche dans l'appli. Ne télécharge que de la musique que tu as le droit de copier, pour ton usage personnel.
 
 Le bouton **Rechercher les mises à jour** (icône en haut à droite) interroge les [releases GitHub](https://github.com/LoltonicxD/Mwewsic/releases) du dépôt. Si une version plus récente que celle installée existe, l'appli propose d'ouvrir la page de téléchargement.
 

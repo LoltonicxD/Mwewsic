@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.14.2
@@ -51,6 +51,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -62,6 +63,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/logo/logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -93,3 +96,15 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Icônes de l'appli, générées depuis assets/logo avec : dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/logo/logo.png"
+  android: true
+  adaptive_icon_background: "assets/logo/background.png"
+  adaptive_icon_foreground: "assets/logo/foreground.png"
+  min_sdk_android: 21
+  windows:
+    generate: true
+    image_path: "assets/logo/logo.png"
+    icon_size: 256
