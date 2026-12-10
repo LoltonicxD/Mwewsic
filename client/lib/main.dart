@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'src/api.dart';
+import 'src/online_page.dart';
 import 'src/update_checker.dart';
 
 void main() => runApp(const MwewsicApp());
@@ -123,9 +124,12 @@ class _LibraryPageState extends State<LibraryPage> {
     });
     try {
       final tracks = await api.tracks(query: _search.text);
+      // On garde le morceau en cours de lecture s'il est toujours dans la liste.
+      final playingId = _current == null ? null : _tracks[_current!].id;
+      final newIndex = tracks.indexWhere((t) => t.id == playingId);
       setState(() {
         _tracks = tracks;
-        _current = null;
+        _current = newIndex >= 0 ? newIndex : null;
       });
     } catch (e) {
       setState(() => _error = 'Impossible de joindre le serveur : $e');
@@ -158,6 +162,14 @@ class _LibraryPageState extends State<LibraryPage> {
     } else {
       _play(i - 1);
     }
+  }
+
+  Future<void> _openOnline() async {
+    final api = _api;
+    if (api == null) return _editServer();
+    final added = await Navigator.push<bool>(
+        context, MaterialPageRoute(builder: (_) => OnlinePage(api: api)));
+    if (added == true) await _refresh();
   }
 
   Future<void> _checkUpdates() async {
@@ -201,7 +213,16 @@ class _LibraryPageState extends State<LibraryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mwewsic'),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset('assets/logo/logo.png', width: 32, height: 32),
+            ),
+            const SizedBox(width: 12),
+            const Text('Mwewsic'),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Rechercher les mises à jour',
@@ -225,6 +246,11 @@ class _LibraryPageState extends State<LibraryPage> {
         ),
       ),
       body: _buildBody(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openOnline,
+        icon: const Icon(Icons.add),
+        label: const Text('Ajouter'),
+      ),
       bottomNavigationBar: _current == null ? null : _buildPlayer(),
     );
   }

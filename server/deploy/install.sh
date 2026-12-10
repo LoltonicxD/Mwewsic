@@ -25,7 +25,7 @@ echo "==> Dossier de musique : $MUSIC_DIR"
 echo "==> Port : $PORT"
 
 apt-get update
-apt-get install -y python3 python3-venv
+apt-get install -y python3 python3-venv ffmpeg
 
 if [ ! -d "$MUSIC_DIR" ]; then
   mkdir -p "$MUSIC_DIR"
@@ -49,6 +49,8 @@ Wants=network-online.target
 User=$RUN_USER
 WorkingDirectory=$INSTALL_DIR/server
 Environment=MWEWSIC_MUSIC_DIR=$MUSIC_DIR
+# venv/bin en premier : yt-dlp y trouve deno (nécessaire pour YouTube).
+Environment=PATH=$INSTALL_DIR/venv/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=$INSTALL_DIR/venv/bin/uvicorn mwewsic_server.main:app --host 0.0.0.0 --port $PORT
 Restart=on-failure
 
@@ -56,8 +58,31 @@ Restart=on-failure
 WantedBy=multi-user.target
 UNIT
 
+# Mise à jour automatique de yt-dlp chaque semaine (YouTube change souvent).
+cat > /etc/systemd/system/mwewsic-yt-dlp.service <<UNIT
+[Unit]
+Description=Mwewsic - mise à jour de yt-dlp
+
+[Service]
+Type=oneshot
+ExecStart=$INSTALL_DIR/server/deploy/update-yt-dlp.sh
+UNIT
+
+cat > /etc/systemd/system/mwewsic-yt-dlp.timer <<UNIT
+[Unit]
+Description=Mwewsic - mise à jour hebdomadaire de yt-dlp
+
+[Timer]
+OnCalendar=Mon *-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 systemctl daemon-reload
 systemctl enable mwewsic
+systemctl enable --now mwewsic-yt-dlp.timer
 systemctl restart mwewsic
 
 IP="$(hostname -I | awk '{print $1}')"

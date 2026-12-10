@@ -4,7 +4,7 @@ Ce guide part d'un Raspberry Pi neuf et va jusqu'à l'écoute de ta musique dans
 
 ## 1. Ce qu'il te faut
 
-- Un Raspberry Pi 3, 4 ou 5 (un Pi 4 ou 5 est plus confortable), avec son alimentation officielle.
+- Un Raspberry Pi 3, 4 ou 5 (un Pi 4 ou 5 est plus confortable, surtout pour les téléchargements), avec son alimentation officielle. Le système doit être en **64 bits** (le téléchargeur en a besoin).
 - Une carte microSD de 16 Go ou plus, et un lecteur de carte sur ton PC.
 - Une connexion réseau : un câble Ethernet branché sur ta box est le plus fiable, le Wi-Fi marche aussi.
 - Ta musique en fichiers (mp3, flac, ogg, opus, m4a, aac ou wav).
@@ -55,7 +55,7 @@ cd Mwewsic/server
 sudo ./deploy/install.sh
 ```
 
-Le script installe Python, crée le dossier `~/Musique`, installe le serveur dans `/opt/mwewsic` et le déclare comme service : il démarre tout seul à chaque allumage du Pi. À la fin, il affiche l'adresse à mettre dans l'appli, par exemple :
+Le script installe Python et ffmpeg, crée le dossier `~/Musique`, installe le serveur dans `/opt/mwewsic` et le déclare comme service : il démarre tout seul à chaque allumage du Pi. À la fin, il affiche l'adresse à mettre dans l'appli, par exemple :
 
 ```
 Mwewsic tourne. Adresse à mettre dans l'appli : http://192.168.1.42:8080
@@ -93,6 +93,8 @@ curl -X POST http://localhost:8080/api/rescan
 
 Il répond avec le nombre de morceaux trouvés, par exemple `{"tracks":245}`. Redémarrer le Pi fait aussi un nouveau scan.
 
+**Depuis l'appli :** touche le bouton **Ajouter**, cherche un titre ou un artiste, puis touche l'icône de téléchargement à côté du résultat. Le Pi télécharge l'audio en MP3 dans `~/Musique/Téléchargements` et l'ajoute tout seul à la bibliothèque (pas besoin de rescan). Compte quelques dizaines de secondes par morceau sur un Pi 4. Ne télécharge que de la musique que tu as le droit de copier.
+
 ## 7. Donner une adresse fixe au Pi (conseillé)
 
 Ta box peut changer l'adresse IP du Pi après un redémarrage, et l'appli ne le trouverait plus. Dans l'interface de ta box, cherche « bail DHCP statique » ou « réservation d'adresse IP » et réserve l'adresse actuelle pour le Raspberry Pi.
@@ -119,6 +121,12 @@ Le téléphone ou le PC doit être sur le **même réseau** (même box, même Wi
 
   Si tu avais donné un autre dossier de musique, redonne-le au script.
 
+- **Le téléchargeur (yt-dlp)** : il se met à jour tout seul chaque lundi à 4 h. YouTube change souvent, donc si les téléchargements se mettent à échouer, force la mise à jour :
+
+  ```bash
+  sudo /opt/mwewsic/server/deploy/update-yt-dlp.sh
+  ```
+
 ## En cas de problème
 
 | Symptôme | À essayer |
@@ -126,6 +134,7 @@ Le téléphone ou le PC doit être sur le **même réseau** (même box, même Wi
 | `ssh` ne trouve pas `raspberrypi.local` | Utilise l'adresse IP du Pi trouvée dans ta box. |
 | L'appli dit « Impossible de joindre le serveur » | Vérifie l'adresse (avec `http://` et `:8080`), que tu es sur le même Wi-Fi, et `systemctl status mwewsic` sur le Pi. |
 | Aucun morceau affiché | Vérifie que les fichiers sont bien dans `~/Musique`, puis lance le `curl -X POST …/api/rescan`. |
+| La recherche ou le téléchargement en ligne échoue | Mets à jour yt-dlp (`sudo /opt/mwewsic/server/deploy/update-yt-dlp.sh`) et vérifie que le Pi a accès à Internet. |
 | Voir ce que fait le serveur | `journalctl -u mwewsic -f` (Ctrl+C pour quitter). |
 | Redémarrer le serveur | `sudo systemctl restart mwewsic` |
 
