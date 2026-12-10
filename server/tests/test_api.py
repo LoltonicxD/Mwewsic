@@ -1,4 +1,3 @@
-import shutil
 import wave
 from pathlib import Path
 
