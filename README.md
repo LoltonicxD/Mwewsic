@@ -16,15 +16,17 @@ Transforme un Raspberry Pi en serveur de musique, et écoute ta bibliothèque de
 
 Un petit serveur Python (FastAPI) qui indexe un dossier de musique (mp3, flac, ogg, opus, m4a, aac, wav), lit les tags (titre, artiste, album, durée) et diffuse les fichiers en streaming, avec la possibilité d'avancer dans un morceau.
 
-Installation sur le Pi :
+**Tutoriel complet pas à pas (carte SD, installation, copie de la musique, connexion de l'appli) : [docs/installation-raspberry-pi.md](docs/installation-raspberry-pi.md).**
+
+En résumé, sur le Pi :
 
 ```bash
 git clone https://github.com/LoltonicxD/Mwewsic.git
 cd Mwewsic/server
-sudo ./deploy/install.sh
+sudo ./deploy/install.sh            # ou : sudo ./deploy/install.sh /chemin/vers/ta/musique
 ```
 
-Par défaut le service lit `/home/pi/Musique` et écoute sur le port 8080. Pour changer l'utilisateur ou le dossier, modifie `/etc/systemd/system/mwewsic.service`, puis `sudo systemctl daemon-reload && sudo systemctl restart mwewsic`.
+Le script installe le service `mwewsic` sur le port 8080 (pour en changer : `sudo MWEWSIC_PORT=9000 ./deploy/install.sh`), pour ton utilisateur, avec la musique dans `~/Musique` par défaut.
 
 Pour le lancer à la main (pour tester) :
 
